@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.kotlin)
     `java-gradle-plugin`
     `maven-publish`
-    signing
 }
 
 group = "app.morphe"
@@ -65,10 +64,4 @@ publishing {
             }
         }
     }
-}
-
-signing {
-    useGpgCmd()
-
-    sign(publishing.publications)
 }
