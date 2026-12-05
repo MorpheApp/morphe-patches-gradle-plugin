@@ -1,3 +1,10 @@
+# [2.2.0-dev.2](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.2.0-dev.1...v2.2.0-dev.2) (2026-12-05)
+
+
+### Features
+
+* Add an index of the patch classes to the patches file ([5b5febe](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/5b5febe9d4b8e5e147d1c1ff419e1c37d459673f))
+
 # [2.2.0-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.1.2...v2.2.0-dev.1) (2026-12-05)
 
 
