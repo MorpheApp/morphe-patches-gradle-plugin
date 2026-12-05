@@ -46,7 +46,8 @@ abstract class PatchesPlugin : Plugin<Project> {
 
     /**
      * Adds the dependencies Morphe Patcher and SMALI to the project.
-     * The versions are fetched from the version catalog by the respective project.
+     * They are declared in the version catalog of the respective project,
+     * as libraries or, in older projects, as versions only.
      *
      * These dependencies are added to a separate "patcherProvided" configuration
      * because they are provided at runtime by the application that loads the patches.
@@ -66,12 +67,22 @@ abstract class PatchesPlugin : Plugin<Project> {
 
             val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
-            operator fun String.invoke(versionAlias: String) = dependencies.add(
-                "patcherProvided",
-                "$this:" + catalog.findVersion(versionAlias).orElseThrow {
-                    IllegalArgumentException("Version with alias $versionAlias not found in version catalog")
-                },
-            )
+            // A library entry lets dependency update tools see the dependency.
+            // A bare version entry is still accepted, so older projects keep building.
+            operator fun String.invoke(alias: String) {
+                val library = catalog.findLibrary(alias)
+                if (library.isPresent) {
+                    dependencies.addProvider("patcherProvided", library.get())
+                    return
+                }
+
+                dependencies.add(
+                    "patcherProvided",
+                    "$this:" + catalog.findVersion(alias).orElseThrow {
+                        IllegalArgumentException("Library or version with alias $alias not found in version catalog")
+                    },
+                )
+            }
 
             "app.morphe:morphe-patcher"("morphe-patcher")
             "com.github.MorpheApp.smali:smali"("smali")
