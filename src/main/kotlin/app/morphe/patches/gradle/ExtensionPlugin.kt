@@ -54,7 +54,7 @@ abstract class ExtensionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         extensions.configure(ApplicationExtension::class.java) {
             it.apply {
-                compileSdk = 36
+                compileSdk = 37
                 namespace = settingsExtensionProvider.parameters.defaultNamespace
                 defaultConfig {
                     minSdk = 23

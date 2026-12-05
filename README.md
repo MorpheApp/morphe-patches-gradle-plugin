@@ -113,6 +113,9 @@ Optionally, sign the patches file so Morphe can tell a changed or swapped releas
 
 `buildAndroid` signs the patches file with the key from `MORPHE_SIGNING_KEY`, or from `morphe-signing.key` if the variable is not set.
 
+The patches file also lists the classes that hold patches in `META-INF/morphe/patch-classes`,
+so Morphe Patcher loads only these classes instead of searching every class of the patches file.
+
 ## 📚 Everything else
 
 ### 🛠️ Building

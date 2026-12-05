@@ -46,7 +46,8 @@ abstract class PatchesPlugin : Plugin<Project> {
 
     /**
      * Adds the dependencies Morphe Patcher and SMALI to the project.
-     * The versions are fetched from the version catalog by the respective project.
+     * They are declared in the version catalog of the respective project,
+     * as libraries or, in older projects, as versions only.
      *
      * These dependencies are added to a separate "patcherProvided" configuration
      * because they are provided at runtime by the application that loads the patches.
@@ -66,12 +67,22 @@ abstract class PatchesPlugin : Plugin<Project> {
 
             val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
-            operator fun String.invoke(versionAlias: String) = dependencies.add(
-                "patcherProvided",
-                "$this:" + catalog.findVersion(versionAlias).orElseThrow {
-                    IllegalArgumentException("Version with alias $versionAlias not found in version catalog")
-                },
-            )
+            // A library entry lets dependency update tools see the dependency.
+            // A bare version entry is still accepted, so older projects keep building.
+            operator fun String.invoke(alias: String) {
+                val library = catalog.findLibrary(alias)
+                if (library.isPresent) {
+                    dependencies.addProvider("patcherProvided", library.get())
+                    return
+                }
+
+                dependencies.add(
+                    "patcherProvided",
+                    "$this:" + catalog.findVersion(alias).orElseThrow {
+                        IllegalArgumentException("Library or version with alias $alias not found in version catalog")
+                    },
+                )
+            }
 
             "app.morphe:morphe-patcher"("morphe-patcher")
             "com.github.MorpheApp.smali:smali"("smali")
@@ -234,6 +245,7 @@ abstract class PatchesPlugin : Plugin<Project> {
     /**
      * Configure the JAR task to bundle implementation dependencies into the patches file
      * and set the manifest with the "about" information from the extension.
+     * Then adds the index of the classes that hold patches to the patches file, see [PatchClassIndex].
      *
      * Dependencies from the "patcherProvided" configuration (Morphe Patcher and SMALI)
      * are excluded because they are provided at runtime by the application that loads the patches.
@@ -275,6 +287,8 @@ abstract class PatchesPlugin : Plugin<Project> {
                 "META-INF/MANIFEST.MF",
                 "META-INF/LICENSE*",
                 "META-INF/NOTICE*",
+                // Written for the classes of this patches file only.
+                "META-INF/morphe/patch-classes",
                 "**/module-info.class",
             )
 
@@ -296,6 +310,17 @@ abstract class PatchesPlugin : Plugin<Project> {
                     ?.version?.let { version ->
                         attributes["Patcher-Version"] = version
                     }
+            }
+        }
+
+        // Only the patches file, not the sources and Javadoc JARs.
+        tasks.named("jar", Jar::class.java) { task ->
+            task.doLast {
+                PatchClassIndex.write(
+                    task.archiveFile.get().asFile,
+                    configurations.getByName("runtimeClasspath").files,
+                    logger,
+                )
             }
         }
     }
