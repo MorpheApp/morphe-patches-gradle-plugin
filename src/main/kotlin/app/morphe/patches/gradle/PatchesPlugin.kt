@@ -245,6 +245,7 @@ abstract class PatchesPlugin : Plugin<Project> {
     /**
      * Configure the JAR task to bundle implementation dependencies into the patches file
      * and set the manifest with the "about" information from the extension.
+     * Then adds the index of the classes that hold patches to the patches file, see [PatchClassIndex].
      *
      * Dependencies from the "patcherProvided" configuration (Morphe Patcher and SMALI)
      * are excluded because they are provided at runtime by the application that loads the patches.
@@ -286,6 +287,8 @@ abstract class PatchesPlugin : Plugin<Project> {
                 "META-INF/MANIFEST.MF",
                 "META-INF/LICENSE*",
                 "META-INF/NOTICE*",
+                // Written for the classes of this patches file only.
+                "META-INF/morphe/patch-classes",
                 "**/module-info.class",
             )
 
@@ -307,6 +310,17 @@ abstract class PatchesPlugin : Plugin<Project> {
                     ?.version?.let { version ->
                         attributes["Patcher-Version"] = version
                     }
+            }
+        }
+
+        // Only the patches file, not the sources and Javadoc JARs.
+        tasks.named("jar", Jar::class.java) { task ->
+            task.doLast {
+                PatchClassIndex.write(
+                    task.archiveFile.get().asFile,
+                    configurations.getByName("runtimeClasspath").files,
+                    logger,
+                )
             }
         }
     }
