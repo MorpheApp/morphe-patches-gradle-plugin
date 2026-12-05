@@ -1,10 +1,3 @@
-# [2.2.0-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.1.2...v2.2.0-dev.1) (2026-12-05)
-
-
-### Features
-
-* Read Morphe Patcher and smali from catalog libraries ([#57](https://github.com/MorpheApp/morphe-patches-gradle-plugin/issues/57)) ([1ec2a63](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/1ec2a63280d85752cfc5e981021e78c0dfa00d98)), closes [MorpheApp/morphe-patches-library#90](https://github.com/MorpheApp/morphe-patches-library/issues/90)
-
 ## [2.1.2](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.1.1...v2.1.2) (2026-11-23)
 
 
