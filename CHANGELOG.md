@@ -1,3 +1,16 @@
+# [2.2.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.1.2...v2.2.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* Publish without GPG signing ([#59](https://github.com/MorpheApp/morphe-patches-gradle-plugin/issues/59)) ([87dfef5](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/87dfef5721314a9ef8db5303a8d1483a81706dcd)), closes [#57](https://github.com/MorpheApp/morphe-patches-gradle-plugin/issues/57)
+
+
+### Features
+
+* Add an index of the patch classes to the patches file ([5b5febe](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/5b5febe9d4b8e5e147d1c1ff419e1c37d459673f))
+* Read Morphe Patcher and smali from catalog libraries ([#57](https://github.com/MorpheApp/morphe-patches-gradle-plugin/issues/57)) ([1ec2a63](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/1ec2a63280d85752cfc5e981021e78c0dfa00d98)), closes [MorpheApp/morphe-patches-library#90](https://github.com/MorpheApp/morphe-patches-library/issues/90)
+
 # [2.2.0-dev.2](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.2.0-dev.1...v2.2.0-dev.2) (2026-12-05)
 
 
