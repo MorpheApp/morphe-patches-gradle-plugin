@@ -40,14 +40,24 @@ abstract class SettingsPlugin @Inject constructor(
             mavenCentral()
             google()
             maven { repository -> repository.url = URI("https://jitpack.io") }
-            maven { repository ->
-                // A repository must be specified. "registry" is a dummy.
-                repository.url = URI("https://maven.pkg.github.com/MorpheApp/registry")
-                repository.credentials {
-                    it.username = providers.gradleProperty("gpr.user")
-                        .orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
-                    it.password = providers.gradleProperty("gpr.key")
-                        .orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
+
+            // GitHub Packages needs credentials even for public packages, and an unauthenticated
+            // request fails the build instead of falling through to the next repository.
+            // Only add it when credentials are set, so projects need no GitHub token
+            // when all dependencies are on Maven Central.
+            val gprUser = providers.gradleProperty("gpr.user")
+                .orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
+            val gprKey = providers.gradleProperty("gpr.key")
+                .orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
+
+            if (gprUser != null && gprKey != null) {
+                maven { repository ->
+                    // A repository must be specified. "registry" is a dummy.
+                    repository.url = URI("https://maven.pkg.github.com/MorpheApp/registry")
+                    repository.credentials {
+                        it.username = gprUser
+                        it.password = gprKey
+                    }
                 }
             }
         }

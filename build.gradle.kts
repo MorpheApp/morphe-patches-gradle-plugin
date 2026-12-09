@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin)
     `java-gradle-plugin`
-    `maven-publish`
+    alias(libs.plugins.plugin.publish)
 }
 
 group = "app.morphe"
@@ -27,9 +27,6 @@ dependencies {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
-
-    withSourcesJar()
-    withJavadocJar()
 }
 
 kotlin {
@@ -40,7 +37,7 @@ kotlin {
 
 gradlePlugin {
     website = "https://morphe.software"
-    vcsUrl = "ssh://git@github.com:MorpheApp/morphe-patches-gradle-plugin.git"
+    vcsUrl = "https://github.com/MorpheApp/morphe-patches-gradle-plugin"
 
     plugins {
         create("patchesSettingsPlugin") {
@@ -49,12 +46,14 @@ gradlePlugin {
             version = version
             description = "Plugin to configure a Morphe Patches project."
             displayName = "Morphe Patches Gradle settings plugin"
+            tags = listOf("morphe", "patches", "android")
         }
     }
 }
 
 publishing {
     repositories {
+        // Kept so existing projects that resolve the plugin from GitHub Packages keep working.
         maven {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/MorpheApp/morphe-patches-gradle-plugin")
@@ -64,4 +63,10 @@ publishing {
             }
         }
     }
+}
+
+// The release tooling runs a single publish task, publishPlugins when it exists.
+// Make it also publish to GitHub Packages.
+tasks.named("publishPlugins") {
+    dependsOn("publish")
 }
