@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.plugin.publish)
 }
 
-group = "app.morphe"
+group = "software.morphe"
 
 repositories {
     mavenLocal()
@@ -41,7 +41,7 @@ gradlePlugin {
 
     plugins {
         create("patchesSettingsPlugin") {
-            id = "app.morphe.patches"
+            id = "software.morphe.patches"
             implementationClass = "app.morphe.patches.gradle.SettingsPlugin"
             version = version
             description = "Plugin to configure a Morphe Patches project."

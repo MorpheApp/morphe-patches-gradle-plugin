@@ -50,7 +50,7 @@ Add the following to the `settings.gradle.kts` file:
 
 ```kotlin
 plugins {
-   id("app.morphe.patches") version "<version>"
+   id("software.morphe.patches") version "<version>"
 }
 ```
 
@@ -65,8 +65,8 @@ morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version = "<ve
 ```
 
 > [!NOTE]
-> Older versions are only published to the GitHub Package Registry, which needs a GitHub token
-> even for public packages. If the `gpr.user` and `gpr.key` Gradle properties
+> Older versions use the plugin ID `app.morphe.patches` and are only published to the GitHub Package Registry,
+> which needs a GitHub token even for public packages. If the `gpr.user` and `gpr.key` Gradle properties
 > (or the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables) are set,
 > the plugin also adds the GitHub Package Registry to the project repositories.
 > More information
