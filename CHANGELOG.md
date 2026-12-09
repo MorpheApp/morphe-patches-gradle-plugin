@@ -1,3 +1,10 @@
+# [2.3.0-dev.2](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.3.0-dev.1...v2.3.0-dev.2) (2026-12-09)
+
+
+### Features
+
+* Change the plugin ID to software.morphe.patches ([5febf74](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/5febf742f3169acaa8ac098dde38551a8362d455))
+
 # [2.3.0-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.2.0...v2.3.0-dev.1) (2026-12-09)
 
 
