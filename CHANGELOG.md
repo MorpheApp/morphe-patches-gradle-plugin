@@ -1,3 +1,10 @@
+# [2.3.0-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.2.0...v2.3.0-dev.1) (2026-12-09)
+
+
+### Features
+
+* Publish to the Gradle Plugin Portal and use Morphe Patcher from Maven Central ([8ec5237](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/8ec523756fcfa1708cd2af4b69efa4f5336d3a7c))
+
 # [2.2.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.1.2...v2.2.0) (2026-12-05)
 
 
