@@ -49,29 +49,26 @@ All modifications made by Morphe, along with their dates, can be found in the Gi
 Add the following to the `settings.gradle.kts` file:
 
 ```kotlin
-pluginManagement {
-    repositories {
-        mavenLocal()
-        gradlePluginPortal()
-        google()
-        maven {
-           name = "GitHubPackages"
-           url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-           credentials {
-              username = providers.gradleProperty("gpr.user")
-              password = providers.gradleProperty("gpr.key")
-           }
-        }
-    }
-}
-
 plugins {
-   id("app.morphe.patches") version "<version>"
+   id("software.morphe.patches") version "<version>"
 }
 ```
 
+The plugin is published to the Gradle Plugin Portal, so no extra repositories or GitHub credentials are needed.
+
+The plugin adds Morphe Patcher (`io.github.morpheapp:morphe-patcher` from Maven Central) to the patches project,
+with the version of the `morphe-patcher` entry in the `gradle/libs.versions.toml` file:
+
+```toml
+[libraries]
+morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version = "<version>" }
+```
+
 > [!NOTE]
-> The plugin is published to the GitHub Package Registry, so you need to authenticate with GitHub.  
+> Older versions use the plugin ID `app.morphe.patches` and are only published to the GitHub Package Registry,
+> which needs a GitHub token even for public packages. If the `gpr.user` and `gpr.key` Gradle properties
+> (or the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables) are set,
+> the plugin also adds the GitHub Package Registry to the project repositories.
 > More information
 > [here](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#authenticating-to-github-packages).
 
@@ -123,10 +120,8 @@ so Morphe Patcher loads only these classes instead of searching every class of t
 To build Morphe Patches Gradle plugin, follow these steps:
 
 1. Clone the repository and navigate to the project directory.
-2. Authenticate with GitHub. More information
-   [here](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#authenticating-to-github-packages).
-3. Run `./gradlew build` to build the plugin.
-4. Optionally, run `./gradlew publishToMavenLocal` to publish the plugin to your local Maven repository for development.
+2. Run `./gradlew build` to build the plugin.
+3. Optionally, run `./gradlew publishToMavenLocal` to publish the plugin to your local Maven repository for development.
 
 ## 📜 Licence
 

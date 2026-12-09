@@ -3,6 +3,7 @@ kotlin = "2.4.21"
 agp = "9.5.3"
 guava = "33.8.0-jre"
 bcprov = "1.77"
+plugin-publish = "2.2.1"
 
 [libraries]
 kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -12,3 +13,4 @@ bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bcprov" }
 
 [plugins]
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin"}
+plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }

@@ -33,6 +33,17 @@ import java.util.Properties
 
 @Suppress("unused")
 abstract class PatchesPlugin : Plugin<Project> {
+    private companion object {
+        const val PATCHER_GROUP = "io.github.morpheapp"
+        const val PATCHER_NAME = "morphe-patcher"
+
+        /**
+         * Groups Morphe Patcher is published under. Versions before the move to Maven Central
+         * are only on GitHub Packages, under the app.morphe group.
+         */
+        val PATCHER_GROUPS = setOf(PATCHER_GROUP, "app.morphe")
+    }
+
     override fun apply(project: Project) {
         val extension = project.extensions.create("patches", PatchesExtension::class.java)
 
@@ -84,7 +95,9 @@ abstract class PatchesPlugin : Plugin<Project> {
                 )
             }
 
-            "app.morphe:morphe-patcher"("morphe-patcher")
+            // A version-only entry resolves from Maven Central. A library entry is used as declared,
+            // so projects that still declare the old app.morphe group keep resolving it from GitHub Packages.
+            "$PATCHER_GROUP:$PATCHER_NAME"(PATCHER_NAME)
             "com.github.MorpheApp.smali:smali"("smali")
         }
     }
@@ -306,7 +319,7 @@ abstract class PatchesPlugin : Plugin<Project> {
                 configurations
                     .getByName("implementation")
                     .allDependencies
-                    .firstOrNull { dependency -> dependency.group == "app.morphe" && dependency.name == "morphe-patcher" }
+                    .firstOrNull { dependency -> dependency.group in PATCHER_GROUPS && dependency.name == PATCHER_NAME }
                     ?.version?.let { version ->
                         attributes["Patcher-Version"] = version
                     }
