@@ -20,6 +20,7 @@ import org.gradle.api.Project
 import org.gradle.api.UnknownProjectException
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.file.FileCollection
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.jvm.tasks.Jar
@@ -139,13 +140,21 @@ abstract class PatchesPlugin : Plugin<Project> {
             task.description = "Builds the project for Android by compiling to DEX and adding it to the patches file."
             task.group = "build"
 
-            task.dependsOn(tasks["jar"])
+            val jarTask = tasks.named("jar", Jar::class.java)
+            task.dependsOn(jarTask)
+
+            // Resolve everything from the project here, as the project is not available
+            // while the task runs with the configuration cache.
+            val patchesFile = jarTask.flatMap { it.archiveFile }
+            val workingDirectory = layout.buildDirectory.dir("morphe")
+            val runtimeClasspath: FileCollection = configurations.getByName("runtimeClasspath")
+            val compileClasspath: FileCollection = configurations.getByName("compileClasspath")
+            val androidJar = getAndroidJar()
+            val rootDirectory = rootDir
 
             task.doLast {
-                val workingDirectory = layout.buildDirectory.dir("morphe").get().asFile.also(File::mkdirs)
-
-                val patchesFile = tasks["jar"].outputs.files.first()
-                val classesZipFile = workingDirectory.resolve("classes.zip")
+                val patchesFile = patchesFile.get().asFile
+                val classesZipFile = workingDirectory.get().asFile.also(File::mkdirs).resolve("classes.zip")
 
                 val d8Builder = D8Command.builder()
                     .addProgramResourceProvider(ArchiveResourceProvider.fromArchive(patchesFile.toPath(), true))
@@ -154,14 +163,11 @@ abstract class PatchesPlugin : Plugin<Project> {
                     .setMinApiLevel(26)
 
                 // Add android.jar as a library to D8 to allow desugaring if it is found.
-                getAndroidJar()?.let {
+                androidJar?.let {
                     d8Builder.addLibraryFiles(it.toPath())
                 }
 
                 // Add the compile and runtime classpath to D8 to allow desugaring project dependencies.
-                val runtimeClasspath = configurations.getByName("runtimeClasspath")
-                val compileClasspath = configurations.getByName("compileClasspath")
-
                 val classpathFiles = (runtimeClasspath.files + compileClasspath.files)
                     .filter { it.exists() && it != patchesFile }
                     .distinctBy { it.absolutePath }
@@ -177,10 +183,10 @@ abstract class PatchesPlugin : Plugin<Project> {
                     zFile.mergeFrom(ZFile.openReadOnly(classesZipFile)) { false }
                 }
 
-                if (!BundleSigning.sign(patchesFile, rootDir) &&
-                    rootDir.resolve(BundleSigning.PUBLIC_KEY_FILE).exists()
+                if (!BundleSigning.sign(patchesFile, rootDirectory) &&
+                    rootDirectory.resolve(BundleSigning.PUBLIC_KEY_FILE).exists()
                 ) {
-                    logger.warn("No signing key is set, ${patchesFile.name} is not signed")
+                    task.logger.warn("No signing key is set, ${patchesFile.name} is not signed")
                 }
             }
         }
@@ -189,9 +195,11 @@ abstract class PatchesPlugin : Plugin<Project> {
             task.description = "Creates the key pair that signs the patches file."
             task.group = "build"
 
+            val rootDirectory = rootDir
+
             task.doLast {
-                BundleSigning.generateKey(rootDir)
-                logger.lifecycle(
+                BundleSigning.generateKey(rootDirectory)
+                task.logger.lifecycle(
                     "Created ${BundleSigning.PUBLIC_KEY_FILE} to commit and ${BundleSigning.PRIVATE_KEY_FILE} " +
                         "to keep private, see the README of the patches template"
                 )
@@ -328,11 +336,13 @@ abstract class PatchesPlugin : Plugin<Project> {
 
         // Only the patches file, not the sources and Javadoc JARs.
         tasks.named("jar", Jar::class.java) { task ->
+            val runtimeClasspath: FileCollection = configurations.getByName("runtimeClasspath")
+
             task.doLast {
                 PatchClassIndex.write(
                     task.archiveFile.get().asFile,
-                    configurations.getByName("runtimeClasspath").files,
-                    logger,
+                    runtimeClasspath.files,
+                    task.logger,
                 )
             }
         }
