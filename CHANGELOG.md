@@ -1,3 +1,10 @@
+## [2.3.1-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.3.0...v2.3.1-dev.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* Support the configuration cache in task actions ([aca5c44](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/aca5c449c265c84fd81861a1dd0923ba7f2f7e3d))
+
 # [2.3.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.2.0...v2.3.0) (2026-12-09)
 
 
