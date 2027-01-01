@@ -57,7 +57,7 @@ abstract class PatchesPlugin : Plugin<Project> {
     }
 
     /**
-     * Adds the dependencies Morphe Patcher and SMALI to the project.
+     * Adds the dependency Morphe Patcher to the project, and SMALI if the project declares it.
      * They are declared in the version catalog of the respective project,
      * as libraries or, in older projects, as versions only.
      *
@@ -99,7 +99,12 @@ abstract class PatchesPlugin : Plugin<Project> {
             // A version-only entry resolves from Maven Central. A library entry is used as declared,
             // so projects that still declare the old app.morphe group keep resolving it from GitHub Packages.
             "$PATCHER_GROUP:$PATCHER_NAME"(PATCHER_NAME)
-            "com.github.MorpheApp.smali:smali"("smali")
+
+            // Morphe Patcher 2.10.0 and newer bring the SMALI version they are built with.
+            // Projects that use an older version must declare it.
+            if (catalog.findLibrary("smali").isPresent || catalog.findVersion("smali").isPresent) {
+                "com.github.MorpheApp.smali:smali"("smali")
+            }
         }
     }
 
