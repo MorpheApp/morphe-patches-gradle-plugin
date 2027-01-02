@@ -64,6 +64,13 @@ with the version of the `morphe-patcher` entry in the `gradle/libs.versions.toml
 morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version = "<version>" }
 ```
 
+Morphe Patcher 2.10.0 and newer include smali, so it does not need to be declared.
+For older versions add a `smali` entry, with the smali version that the version of Morphe Patcher uses:
+
+```toml
+smali = { module = "com.github.MorpheApp.smali:smali", version = "<version>" }
+```
+
 > [!NOTE]
 > Older versions use the plugin ID `app.morphe.patches` and are only published to the GitHub Package Registry,
 > which needs a GitHub token even for public packages. If the `gpr.user` and `gpr.key` Gradle properties
