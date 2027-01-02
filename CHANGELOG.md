@@ -1,3 +1,10 @@
+# [2.4.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.3.1...v2.4.0) (2027-01-02)
+
+
+### Features
+
+* Do not require projects to declare smali ([b19546a](https://github.com/MorpheApp/morphe-patches-gradle-plugin/commit/b19546a51517401d78b811f7f4250e1c5f6a2da0))
+
 # [2.4.0-dev.1](https://github.com/MorpheApp/morphe-patches-gradle-plugin/compare/v2.3.1...v2.4.0-dev.1) (2027-01-01)
 
 
